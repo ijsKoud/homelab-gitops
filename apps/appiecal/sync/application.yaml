@@ -9,7 +9,7 @@ spec:
     spec:
       containers:
         - name: sync
-          image: ghcr.io/ijskoud/appiecal-sync:0.1.0
+          image: ghcr.io/ijskoud/appiecal-sync:0.1.0@sha256:e6e0bd9766597b527f2b44edd0c48aa2451106a4902976f4d32b0436f3e6f13a
           ports: [{ containerPort: 8080 }]
           startupProbe: # the JVM is slow to start on a Pi
             httpGet: { path: /actuator/health/liveness, port: 8080 }
