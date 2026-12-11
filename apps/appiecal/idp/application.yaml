@@ -9,7 +9,7 @@ spec:
     spec:
       containers:
         - name: idp
-          image: ghcr.io/ijskoud/appiecal-idp:0.1.0
+          image: ghcr.io/ijskoud/appiecal-idp:0.1.0@sha256:56333ebb81b14ae1f160da66245f33d4cbec88312de0f2668808d75fe1d40ee8
           ports: [{ containerPort: 8080 }]
           startupProbe: # the JVM is slow to start on a Pi
             httpGet: { path: /actuator/health/liveness, port: 8080 }
