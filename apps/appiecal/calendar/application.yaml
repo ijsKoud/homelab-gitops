@@ -9,7 +9,7 @@ spec:
     spec:
       containers:
         - name: calendar
-          image: ghcr.io/ijskoud/appiecal-calendar:0.1.0
+          image: ghcr.io/ijskoud/appiecal-calendar:0.1.0@sha256:4d74d61f079feb925d4b9c09ef1eac2e23a298e7db460313d1ee10f53618ed0b
           ports: [{ containerPort: 8080 }]
           startupProbe: # the JVM is slow to start on a Pi
             httpGet: { path: /actuator/health/liveness, port: 8080 }
