@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: calendar, namespace: appiecal }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: calendar } }
+  template:
+    metadata: { labels: { app: calendar } }
+    spec:
+      containers:
+        - name: calendar
+          image: ghcr.io/ijskoud/appiecal-calendar:0.1.0
+          ports: [{ containerPort: 8080 }]
+          startupProbe: # the JVM is slow to start on a Pi
+            httpGet: { path: /actuator/health/liveness, port: 8080 }
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8080 }
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8080 }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: calendar, namespace: appiecal }
+spec:
+  selector: { app: calendar }
+  ports: [{ port: 80, targetPort: 8080 }]
