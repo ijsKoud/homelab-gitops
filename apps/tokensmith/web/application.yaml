@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: tokensmith
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: web } }
+  template:
+    metadata: { labels: { app: web } }
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/ijskoud/tokensmith-web:0.1.0@sha256:ebe7e4fdcb53928a0cbe237979986621d61405253aea2d6add631b05ca8f9578
+          ports: [{ containerPort: 8080 }]
+          env:
+            # Authentik redirect URI: <BETTER_AUTH_URL>/api/auth/callback/authentik
+            - { name: BETTER_AUTH_URL, value: https://tokensmith.k3s.home.klrnbk.nl }
+            - { name: OIDC_ISSUER, value: https://auth.home.klrnbk.nl/application/o/tokensmith/ }
+            - { name: GRAPHQL_URL, value: http://gql }
+          envFrom: [{ secretRef: { name: web-env } }]
+          livenessProbe:
+            httpGet: { path: /api/health, port: 8080 }
+          readinessProbe:
+            httpGet: { path: /api/health, port: 8080 }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 384Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: web, namespace: tokensmith }
+spec:
+  selector: { app: web }
+  ports: [{ port: 80, targetPort: 8080 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: web, namespace: tokensmith }
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: tokensmith.k3s.home.klrnbk.nl
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: web, port: { number: 80 } } }

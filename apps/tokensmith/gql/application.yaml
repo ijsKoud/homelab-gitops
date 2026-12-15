@@ -1,0 +1,31 @@
+# Only the web app calls this, from inside the cluster: no Ingress.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: gql, namespace: tokensmith }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: gql } }
+  template:
+    metadata: { labels: { app: gql } }
+    spec:
+      containers:
+        - name: gql
+          image: ghcr.io/ijskoud/tokensmith-gql:0.1.0@sha256:63964cfcc107914cc469df1992e77736eff39d86e3aa05b810e1f6f882157c36
+          ports: [{ containerPort: 8080 }]
+          env:
+            - { name: API_URL, value: http://api }
+            - { name: AUTHENTIK_URL, value: https://auth.home.klrnbk.nl }
+          livenessProbe:
+            httpGet: { path: /api/health, port: 8080 }
+          readinessProbe:
+            httpGet: { path: /api/health, port: 8080 }
+          resources:
+            requests: { cpu: 25m, memory: 64Mi }
+            limits: { memory: 192Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: gql, namespace: tokensmith }
+spec:
+  selector: { app: gql }
+  ports: [{ port: 80, targetPort: 8080 }]
