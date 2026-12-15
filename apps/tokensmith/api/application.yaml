@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: tokensmith
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1 # pending logins are held in memory, so never more than one
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: api } }
+  template:
+    metadata: { labels: { app: api } }
+    spec:
+      containers:
+        - name: api
+          # Placeholder until the first release: the Deploy workflow replaces the tag and digest.
+          image: ghcr.io/ijskoud/tokensmith-api:0.0.0
+          ports: [{ containerPort: 8080 }]
+          env:
+            - name: JDBC_URL
+              valueFrom: { secretKeyRef: { name: tokensmith-db-app, key: jdbc-uri } }
+            - { name: AUTHENTIK_URL, value: https://auth.home.klrnbk.nl }
+            - { name: OIDC_ISSUER, value: https://auth.home.klrnbk.nl/application/o/tokensmith/ }
+            # Authentik redirect URI of the user-login provider: <PUBLIC_URL>/v1/callback
+            - { name: PUBLIC_URL, value: https://api-tokensmith.k3s.home.klrnbk.nl }
+            - { name: FRONTEND_CALLBACK_URL, value: https://tokensmith.k3s.home.klrnbk.nl/tokens/callback }
+          envFrom: [{ secretRef: { name: api-env } }]
+          startupProbe: # the JVM is slow to start on a Pi
+            httpGet: { path: /actuator/health/liveness, port: 8080 }
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8080 }
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8080 }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: api, namespace: tokensmith }
+spec:
+  selector: { app: api }
+  ports: [{ port: 80, targetPort: 8080 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: api, namespace: tokensmith }
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: api-tokensmith.k3s.home.klrnbk.nl
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: api, port: { number: 80 } } }

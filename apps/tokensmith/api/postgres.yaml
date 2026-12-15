@@ -1,0 +1,9 @@
+# Only holds the token history (who minted what, never the tokens, kept 90 days), so one instance and no backups.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata: { name: tokensmith-db, namespace: tokensmith }
+spec:
+  instances: 1
+  storage: { size: 1Gi, storageClass: local-path }
+  bootstrap:
+    initdb: { database: tokensmith, owner: tokensmith }
