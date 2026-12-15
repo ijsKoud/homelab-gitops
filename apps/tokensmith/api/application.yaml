@@ -15,7 +15,7 @@ spec:
       containers:
         - name: api
           # Placeholder until the first release: the Deploy workflow replaces the tag and digest.
-          image: ghcr.io/ijskoud/tokensmith-api:0.0.0
+          image: ghcr.io/ijskoud/tokensmith-api:0.1.0@sha256:d4feb19947a715064e6d7b2b07f6407eb39ccd7f6ed19e462afd83da363cec16
           ports: [{ containerPort: 8080 }]
           env:
             - name: JDBC_URL
