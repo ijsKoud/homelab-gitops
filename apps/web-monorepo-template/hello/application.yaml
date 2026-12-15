@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello
+  namespace: web-monorepo-template
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: hello } }
+  template:
+    metadata: { labels: { app: hello } }
+    spec:
+      containers:
+        - name: hello
+          image: ghcr.io/ijskoud/web-monorepo-template-hello:0.1.0@sha256:35ce0dcaa3f4dac092ad2e8a251e1e16fdc8658059b19cba78a1a58c555e3f4c
+          ports: [{ containerPort: 8080 }]
+          env:
+            # Authentik redirect URI: <BETTER_AUTH_URL>/api/auth/callback/authentik
+            - { name: BETTER_AUTH_URL, value: https://hello-web-monorepo-template.k3s.home.klrnbk.nl }
+            - { name: OIDC_ISSUER, value: https://auth.home.klrnbk.nl/application/o/web-monorepo-template-hello/ }
+          envFrom: [{ secretRef: { name: hello-env } }]
+          livenessProbe:
+            httpGet: { path: /api/health, port: 8080 }
+          readinessProbe:
+            httpGet: { path: /api/health, port: 8080 }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 384Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: hello, namespace: web-monorepo-template }
+spec:
+  selector: { app: hello }
+  ports: [{ port: 80, targetPort: 8080 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: hello, namespace: web-monorepo-template }
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: hello-web-monorepo-template.k3s.home.klrnbk.nl
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: hello, port: { number: 80 } } }
