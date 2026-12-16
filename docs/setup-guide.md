@@ -4249,12 +4249,16 @@ git tag v1.5.0 -> GitHub Actions builds ghcr.io/ijskoud/myapp:1.5.0
 
 Every step is visible: the tag in the app repo, the bump commit in `homelab-gitops`, and the sync in the Argo CD UI. Rolling back is reverting the bump commit.
 
-For the rest of a custom app (Service, Ingress, Postgres), copy the ConvertX files from Part 9 and the Postgres template from Part 5. A Spring Boot app reads its database from the CNPG secret:
+For the rest of a custom app (Service, Ingress, Postgres), copy the ConvertX files from Part 9 and the Postgres template from Part 5. A Spring Boot app reads its database from the CNPG secret. Don't use the `jdbc-uri` key: it has the user and password inside the URL, and drivers and pools log the URL, so the password ends up in the Argo CD logs. Build a clean URL and pass the credentials separately:
 
 ```yaml
 env:
   - name: SPRING_DATASOURCE_URL
-    valueFrom: { secretKeyRef: { name: myapp-db-app, key: jdbc-uri } }
+    value: jdbc:postgresql://myapp-db-rw:5432/app # CNPG's default database name is `app`
+  - name: SPRING_DATASOURCE_USERNAME
+    valueFrom: { secretKeyRef: { name: myapp-db-app, key: username } }
+  - name: SPRING_DATASOURCE_PASSWORD
+    valueFrom: { secretKeyRef: { name: myapp-db-app, key: password } }
 ```
 
 ### Third-party apps: Renovate
