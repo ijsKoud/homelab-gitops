@@ -1,0 +1,33 @@
+# Renews AH tokens that expire within 20 minutes, so users do not have to log in again. Gets a token of the service account (client credentials) and calls the service.
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: idp-refresh, namespace: appiecal }
+spec:
+  schedule: "*/10 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 900
+      backoffLimit: 0
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: call
+              image: curlimages/curl:8.11.1
+              envFrom: [{ secretRef: { name: idp-cron-env } }]
+              command:
+                - sh
+                - -c
+                - |
+                  set -e
+                  TOKEN=$(curl -sf -d grant_type=client_credentials -d scope=klrnbk:appiecal \
+                    -d client_id="$M2M_CLIENT_ID" -d client_secret="$M2M_CLIENT_SECRET" "$OIDC_TOKEN_URI" \
+                    | sed -n 's/.*"access_token" *: *"\([^"]*\)".*/\1/p')
+                  test -n "$TOKEN"
+                  curl -sf -X POST -H "Authorization: Bearer $TOKEN" http://idp/v1/token/refresh-expiring
+              resources:
+                requests: { cpu: 10m, memory: 16Mi }
+                limits: { memory: 64Mi }

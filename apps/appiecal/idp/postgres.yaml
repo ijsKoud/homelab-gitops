@@ -1,0 +1,9 @@
+# Holds the linked AH logins (tokens encrypted by the service): users can link again. One instance, no backups.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata: { name: idp-db, namespace: appiecal }
+spec:
+  instances: 1
+  storage: { size: 1Gi, storageClass: local-path }
+  bootstrap:
+    initdb: { database: idp, owner: idp }
