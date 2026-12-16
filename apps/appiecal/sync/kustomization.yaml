@@ -1,1 +1,1 @@
-resources: [application.yaml]
+resources: [phase-secret-sync.yaml, phase-secret-sync-cron.yaml, postgres.yaml, application.yaml, cronjob-trigger.yaml]

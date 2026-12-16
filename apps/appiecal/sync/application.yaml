@@ -1,6 +1,10 @@
 apiVersion: apps/v1
 kind: Deployment
-metadata: { name: sync, namespace: appiecal }
+metadata:
+  name: sync
+  namespace: appiecal
+  annotations:
+    reloader.stakater.com/auto: "true"
 spec:
   replicas: 1
   selector: { matchLabels: { app: sync } }
@@ -11,6 +15,23 @@ spec:
         - name: sync
           image: ghcr.io/ijskoud/appiecal-sync:0.1.0@sha256:e6e0bd9766597b527f2b44edd0c48aa2451106a4902976f4d32b0436f3e6f13a
           ports: [{ containerPort: 8080 }]
+          env:
+            # Not the jdbc-uri key: it embeds the password, and drivers and pools log the URL.
+            # $(VAR) only sees variables defined above it, so the parts come first.
+            - name: DB_HOST
+              valueFrom: { secretKeyRef: { name: sync-db-app, key: host } }
+            - name: DB_PORT
+              valueFrom: { secretKeyRef: { name: sync-db-app, key: port } }
+            - name: DB_NAME
+              valueFrom: { secretKeyRef: { name: sync-db-app, key: dbname } }
+            - { name: JDBC_URL, value: "jdbc:postgresql://$(DB_HOST):$(DB_PORT)/$(DB_NAME)" }
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom: { secretKeyRef: { name: sync-db-app, key: username } }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom: { secretKeyRef: { name: sync-db-app, key: password } }
+            - { name: SCHEDULE_URL, value: "http://schedule" }
+            - { name: CALENDAR_URL, value: "http://calendar" }
+          envFrom: [{ secretRef: { name: sync-env } }]
           startupProbe: # the JVM is slow to start on a Pi
             httpGet: { path: /actuator/health/liveness, port: 8080 }
             periodSeconds: 5
