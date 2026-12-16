@@ -1,6 +1,10 @@
 apiVersion: apps/v1
 kind: Deployment
-metadata: { name: calendar, namespace: appiecal }
+metadata:
+  name: calendar
+  namespace: appiecal
+  annotations:
+    reloader.stakater.com/auto: "true"
 spec:
   replicas: 1
   selector: { matchLabels: { app: calendar } }
@@ -11,6 +15,10 @@ spec:
         - name: calendar
           image: ghcr.io/ijskoud/appiecal-calendar:0.4.0@sha256:7a8cc09041865aa29fde6e84a0804d7812e0bff24049dd6a1d2fa9f2833f28de
           ports: [{ containerPort: 8080 }]
+          env:
+            - name: JDBC_URL
+              valueFrom: { secretKeyRef: { name: calendar-db-app, key: jdbc-uri } }
+          envFrom: [{ secretRef: { name: calendar-env } }]
           startupProbe: # the JVM is slow to start on a Pi
             httpGet: { path: /actuator/health/liveness, port: 8080 }
             periodSeconds: 5

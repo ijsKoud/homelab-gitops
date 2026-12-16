@@ -1,1 +1,1 @@
-resources: [application.yaml]
+resources: [phase-secret-calendar.yaml, postgres.yaml, application.yaml]

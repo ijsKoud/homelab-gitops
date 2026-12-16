@@ -1,0 +1,9 @@
+# Holds the linked calendar credentials (encrypted by the service). One instance, no backups: users can link again.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata: { name: calendar-db, namespace: appiecal }
+spec:
+  instances: 1
+  storage: { size: 1Gi, storageClass: local-path }
+  bootstrap:
+    initdb: { database: calendar, owner: calendar }
