@@ -16,8 +16,12 @@ spec:
           image: ghcr.io/ijskoud/appiecal-calendar:0.4.0@sha256:7a8cc09041865aa29fde6e84a0804d7812e0bff24049dd6a1d2fa9f2833f28de
           ports: [{ containerPort: 8080 }]
           env:
-            - name: JDBC_URL
-              valueFrom: { secretKeyRef: { name: calendar-db-app, key: jdbc-uri } }
+            # Not the jdbc-uri key: it embeds the password, and drivers and pools log the URL.
+            - { name: JDBC_URL, value: "jdbc:postgresql://calendar-db-rw.appiecal:5432/calendar" }
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom: { secretKeyRef: { name: calendar-db-app, key: username } }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom: { secretKeyRef: { name: calendar-db-app, key: password } }
           envFrom: [{ secretRef: { name: calendar-env } }]
           startupProbe: # the JVM is slow to start on a Pi
             httpGet: { path: /actuator/health/liveness, port: 8080 }
