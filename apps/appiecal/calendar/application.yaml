@@ -17,7 +17,14 @@ spec:
           ports: [{ containerPort: 8080 }]
           env:
             # Not the jdbc-uri key: it embeds the password, and drivers and pools log the URL.
-            - { name: JDBC_URL, value: "jdbc:postgresql://calendar-db-rw.appiecal:5432/calendar" }
+            # $(VAR) only sees variables defined above it, so the parts come first.
+            - name: DB_HOST
+              valueFrom: { secretKeyRef: { name: calendar-db-app, key: host } }
+            - name: DB_PORT
+              valueFrom: { secretKeyRef: { name: calendar-db-app, key: port } }
+            - name: DB_NAME
+              valueFrom: { secretKeyRef: { name: calendar-db-app, key: dbname } }
+            - { name: JDBC_URL, value: "jdbc:postgresql://$(DB_HOST):$(DB_PORT)/$(DB_NAME)" }
             - name: SPRING_DATASOURCE_USERNAME
               valueFrom: { secretKeyRef: { name: calendar-db-app, key: username } }
             - name: SPRING_DATASOURCE_PASSWORD
