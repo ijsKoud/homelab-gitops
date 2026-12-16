@@ -9,7 +9,7 @@ spec:
     spec:
       containers:
         - name: hello
-          image: ghcr.io/ijskoud/kotlin-monorepo-template-hello:0.1.1@sha256:b3e3d0e137c8f9c9f97db088ccc6438b9e9feda94d4128d8226caa6db7fb3653
+          image: ghcr.io/ijskoud/kotlin-monorepo-template-hello:0.3.1@sha256:93faae567a1e261ea376cef3253eeb9c3e8c18bba3f6da0baea090dd487fefc1
           ports: [{ containerPort: 8080 }]
           startupProbe: # the JVM is slow to start on a Pi
             httpGet: { path: /actuator/health/liveness, port: 8080 }
