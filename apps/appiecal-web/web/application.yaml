@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: ghcr.io/ijskoud/appiecal-web-web:0.2.0@sha256:ad2eeedb53ef46b3818d5b4436879a58757191fc864c533f241edaf1fe518cfb # the deploy workflow sets the real image
+          image: ghcr.io/ijskoud/appiecal-web-web:0.3.0@sha256:1421c845691c3456291aa4b9511cd05b1731424a6917cf358dc294e006f88870 # the deploy workflow sets the real image
           ports: [{ containerPort: 8080 }]
           env:
             # Authentik redirect URI: <BETTER_AUTH_URL>/api/auth/callback/authentik (on the existing AppieCal provider)
