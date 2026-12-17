@@ -1,0 +1,9 @@
+# Holds the shifts fetched from AH; they are fetched again by the next sync. One instance, no backups.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata: { name: schedule-db, namespace: appiecal }
+spec:
+  instances: 1
+  storage: { size: 1Gi, storageClass: local-path }
+  bootstrap:
+    initdb: { database: schedule, owner: schedule }

@@ -1,6 +1,10 @@
 apiVersion: apps/v1
 kind: Deployment
-metadata: { name: schedule, namespace: appiecal }
+metadata:
+  name: schedule
+  namespace: appiecal
+  annotations:
+    reloader.stakater.com/auto: "true"
 spec:
   replicas: 1
   selector: { matchLabels: { app: schedule } }
@@ -11,6 +15,22 @@ spec:
         - name: schedule
           image: ghcr.io/ijskoud/appiecal-schedule:0.1.0@sha256:cf00c5be81301f62d305b3aadb9b36a5aa651de9b8e1f7a6ec93997f63ff0d8e
           ports: [{ containerPort: 8080 }]
+          env:
+            # Not the jdbc-uri key: it embeds the password, and drivers and pools log the URL.
+            # $(VAR) only sees variables defined above it, so the parts come first.
+            - name: DB_HOST
+              valueFrom: { secretKeyRef: { name: schedule-db-app, key: host } }
+            - name: DB_PORT
+              valueFrom: { secretKeyRef: { name: schedule-db-app, key: port } }
+            - name: DB_NAME
+              valueFrom: { secretKeyRef: { name: schedule-db-app, key: dbname } }
+            - { name: JDBC_URL, value: "jdbc:postgresql://$(DB_HOST):$(DB_PORT)/$(DB_NAME)" }
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom: { secretKeyRef: { name: schedule-db-app, key: username } }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom: { secretKeyRef: { name: schedule-db-app, key: password } }
+            - { name: IDP_URL, value: "http://idp" }
+          envFrom: [{ secretRef: { name: schedule-env } }]
           startupProbe: # the JVM is slow to start on a Pi
             httpGet: { path: /actuator/health/liveness, port: 8080 }
             periodSeconds: 5
