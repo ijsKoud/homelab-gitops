@@ -16,7 +16,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: call
-              image: curlimages/curl:8.11.1
+              image: curlimages/curl:8.24.0
               envFrom: [{ secretRef: { name: sync-cron-env } }]
               command:
                 - sh
