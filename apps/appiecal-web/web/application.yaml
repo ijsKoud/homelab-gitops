@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: appiecal-web
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: web } }
+  template:
+    metadata: { labels: { app: web } }
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/ijskoud/appiecal-web-web:0.0.0 # the deploy workflow sets the real image
+          ports: [{ containerPort: 8080 }]
+          env:
+            # Authentik redirect URI: <BETTER_AUTH_URL>/api/auth/callback/authentik (on the existing AppieCal provider)
+            - { name: BETTER_AUTH_URL, value: https://appiecal.k3s.home.klrnbk.nl }
+            - { name: OIDC_ISSUER, value: https://auth.home.klrnbk.nl/application/o/appiecal/ }
+            - { name: GRAPHQL_URL, value: http://gql }
+          envFrom: [{ secretRef: { name: web-env } }]
+          livenessProbe:
+            httpGet: { path: /api/health, port: 8080 }
+          readinessProbe:
+            httpGet: { path: /api/health, port: 8080 }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 384Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: web, namespace: appiecal-web }
+spec:
+  selector: { app: web }
+  ports: [{ port: 80, targetPort: 8080 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: web, namespace: appiecal-web }
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: appiecal.k3s.home.klrnbk.nl
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: web, port: { number: 80 } } }
