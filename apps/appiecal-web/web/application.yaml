@@ -18,7 +18,7 @@ spec:
           env:
             # Authentik redirect URI: <BETTER_AUTH_URL>/api/auth/callback/authentik (on the existing AppieCal provider)
             - { name: BETTER_AUTH_URL, value: https://appiecal.k3s.home.klrnbk.nl }
-            - { name: OIDC_ISSUER, value: https://auth.home.klrnbk.nl/application/o/appiecal }
+            - { name: OIDC_ISSUER, value: https://auth.home.klrnbk.nl/application/o/appiecal/ }
             - { name: GRAPHQL_URL, value: http://gql }
           envFrom: [{ secretRef: { name: web-env } }]
           livenessProbe:
