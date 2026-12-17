@@ -24,7 +24,7 @@ spec:
                 - |
                   set -e
                   TOKEN=$(curl -sf -d grant_type=client_credentials -d scope=klrnbk:appiecal \
-                    -d client_id="$M2M_CLIENT_ID" -d client_secret="$M2M_CLIENT_SECRET" "$OIDC_TOKEN_URI" \
+                    -d client_id="$M2M_CLIENT_ID" -d client_secret="$M2M_CLIENT_SECRET" "$OIDC_TOKEN_URL" \
                     | sed -n 's/.*"access_token" *: *"\([^"]*\)".*/\1/p')
                   test -n "$TOKEN"
                   curl -sf -X POST -H "Authorization: Bearer $TOKEN" http://idp/v1/token/refresh-expiring

@@ -29,6 +29,9 @@ spec:
               valueFrom: { secretKeyRef: { name: sync-db-app, key: username } }
             - name: SPRING_DATASOURCE_PASSWORD
               valueFrom: { secretKeyRef: { name: sync-db-app, key: password } }
+            # The Phase key is OIDC_TOKEN_URL; the service reads OIDC_TOKEN_URI.
+            - name: OIDC_TOKEN_URI
+              valueFrom: { secretKeyRef: { name: sync-env, key: OIDC_TOKEN_URL } }
             - { name: SCHEDULE_URL, value: "http://schedule" }
             - { name: CALENDAR_URL, value: "http://calendar" }
           envFrom: [{ secretRef: { name: sync-env } }]
