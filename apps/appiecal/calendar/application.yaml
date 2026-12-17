@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: calendar
-          image: ghcr.io/ijskoud/appiecal-calendar:0.4.1@sha256:49540ff524b3c9e278b35152954541b449b57985cf559ae4e4323033fd26f140
+          image: ghcr.io/ijskoud/appiecal-calendar:0.4.3@sha256:382c6b703a849fcda884ab04b6c1efc6f7840cafbe54e05f61cbbda35c129a86
           ports: [{ containerPort: 8080 }]
           env:
             # Not the jdbc-uri key: it embeds the password, and drivers and pools log the URL.
