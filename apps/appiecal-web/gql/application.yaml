@@ -10,7 +10,7 @@ spec:
     spec:
       containers:
         - name: gql
-          image: ghcr.io/ijskoud/appiecal-web-gql:0.2.0@sha256:8ca1050c381a0fd764e2fa5d30bcdaff42f2cc9ef036d2a208bec82e770f1543 # the deploy workflow sets the real image
+          image: ghcr.io/ijskoud/appiecal-web-gql:0.2.1@sha256:05f83b72712f670af491afb20887900c1a5e1b919caa07f9cbff3d45b0b9b790 # the deploy workflow sets the real image
           ports: [{ containerPort: 8080 }]
           env:
             # The AppieCal services live in the appiecal namespace
