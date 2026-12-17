@@ -23,7 +23,7 @@ spec:
                 - -c
                 - |
                   set -e
-                  TOKEN=$(curl -sf -d grant_type=client_credentials --data-urlencode "scope=klrnbk:appiecal goauthentik.io/service-account" \
+                  TOKEN=$(curl -sf -d grant_type=client_credentials --data-urlencode "scope=klrnbk:appiecal scope" \
                     -d client_id="$M2M_CLIENT_ID" -d client_secret="$M2M_CLIENT_SECRET" "$OIDC_TOKEN_URL" \
                     | sed -n 's/.*"access_token" *: *"\([^"]*\)".*/\1/p')
                   test -n "$TOKEN"
