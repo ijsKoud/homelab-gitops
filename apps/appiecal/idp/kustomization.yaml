@@ -1,1 +1,1 @@
-resources: [application.yaml]
+resources: [phase-secret-idp.yaml, phase-secret-idp-cron.yaml, postgres.yaml, application.yaml, cronjob-refresh.yaml]
