@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: sync
-          image: ghcr.io/ijskoud/appiecal-sync:0.2.0@sha256:34e3cbbfa69b5179893996f7a75ec1734fc2c87ea6bafda0479c488a637ae455
+          image: ghcr.io/ijskoud/appiecal-sync:0.2.1@sha256:d893573499ad93958b6929d5c81da0823b7b06bf211f8ce8a8f036692501b2b4
           ports: [{ containerPort: 8080 }]
           env:
             # Not the jdbc-uri key: it embeds the password, and drivers and pools log the URL.
