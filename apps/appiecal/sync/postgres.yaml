@@ -1,0 +1,9 @@
+# Holds who switched the scheduled sync on. One instance, no backups.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata: { name: sync-db, namespace: appiecal }
+spec:
+  instances: 1
+  storage: { size: 1Gi, storageClass: local-path }
+  bootstrap:
+    initdb: { database: sync, owner: sync }
