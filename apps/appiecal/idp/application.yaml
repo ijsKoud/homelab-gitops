@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: idp
-          image: ghcr.io/ijskoud/appiecal-idp:0.2.0@sha256:298341c890cd86e472f0935866e464317fe1f66e6eee5cbd6178fc2a768a204a
+          image: ghcr.io/ijskoud/appiecal-idp:0.2.1@sha256:b5a08cbf0522b4e98e49c1f3668b7b5bb8db553a474abe5d6ab5e4193e8a0327
           ports: [{ containerPort: 8080 }]
           env:
             # Not the jdbc-uri key: it embeds the password, and drivers and pools log the URL.
