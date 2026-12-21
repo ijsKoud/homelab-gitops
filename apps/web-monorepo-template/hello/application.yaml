@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: hello
-          image: ghcr.io/ijskoud/web-monorepo-template-hello:0.1.4@sha256:c2faf989e7c39242b9bf28188010c0d9417b6590f2ab4a41cf1a8d304f2eb4bc
+          image: ghcr.io/ijskoud/web-monorepo-template-hello:0.1.5@sha256:8556024cba9a135bc5a7ca2dc79fb68a00af8d5f1179510f93c6e2f9ff7bb99e
           ports: [{ containerPort: 8080 }]
           env:
             # Authentik redirect URI: <BETTER_AUTH_URL>/api/auth/callback/authentik
