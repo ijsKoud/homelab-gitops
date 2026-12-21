@@ -9,7 +9,7 @@ spec:
     spec:
       containers:
         - name: drawio
-          image: jgraph/drawio:33.0.3
+          image: jgraph/drawio:33.0.6
           ports: [{ containerPort: 8080 }]
           resources:
             requests: { cpu: 100m, memory: 384Mi }
