@@ -19,7 +19,7 @@ spec:
       securityContext: { fsGroup: 1001 }
       containers:
         - name: outline
-          image: outlinewiki/outline:1.14.0
+          image: outlinewiki/outline:1.14.1
           ports: [{ containerPort: 3000 }]
           envFrom: [{ secretRef: { name: outline-env } }]
           env:
