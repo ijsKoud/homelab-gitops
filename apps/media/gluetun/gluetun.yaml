@@ -21,7 +21,7 @@ spec:
           hostnames: [gluetun.media.svc.cluster.local]
       containers:
         - name: gluetun
-          image: qmcgaw/gluetun:v3.41.3
+          image: qmcgaw/gluetun:v3.41.4
           securityContext:
             capabilities: { add: [NET_ADMIN] }
           envFrom: [{ secretRef: { name: gluetun-env } }]
