@@ -1,0 +1,122 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: authentik-recovery-blueprint, namespace: platform }
+data:
+  # Based on authentik's example/flows-recovery-email-mfa-verification.yaml (2026.11.1)
+  recovery.yaml: |
+    version: 1
+    metadata:
+      name: Homelab - Recovery flow
+    entries:
+      - model: authentik_flows.flow
+        id: flow
+        identifiers: { slug: default-recovery-flow }
+        attrs:
+          name: Default recovery flow
+          title: Reset your password
+          designation: recovery
+          authentication: require_unauthenticated
+
+      # Stages
+      - model: authentik_stages_identification.identificationstage
+        id: identification
+        identifiers: { name: default-recovery-identification }
+        attrs:
+          user_fields: [email, username]
+          pretend_user_exists: true
+      - model: authentik_stages_email.emailstage
+        id: email
+        identifiers: { name: default-recovery-email }
+        attrs:
+          use_global_settings: true
+          # The global "from" is not used by stages, so it has to be repeated here
+          from_address: noreply@auth.klrnbk.nl
+          subject: Reset your password
+          template: email/password_reset.html
+          token_expiry: minutes=30
+          # Keeps accounts you deactivated deactivated
+          activate_user_on_success: false
+          recovery_max_attempts: 5
+          recovery_cache_timeout: minutes=5
+      - model: authentik_stages_authenticator_validate.authenticatorvalidatestage
+        id: mfa
+        identifiers: { name: default-recovery-mfa }
+        attrs:
+          # Users without MFA can still recover; users with MFA must pass it
+          not_configured_action: skip
+      - model: authentik_stages_prompt.prompt
+        id: field-password
+        identifiers: { name: default-recovery-field-password }
+        attrs:
+          field_key: password
+          label: Password
+          type: password
+          required: true
+          placeholder: Password
+          placeholder_expression: false
+          order: 0
+      - model: authentik_stages_prompt.prompt
+        id: field-password-repeat
+        identifiers: { name: default-recovery-field-password-repeat }
+        attrs:
+          field_key: password_repeat
+          label: Password (repeat)
+          type: password
+          required: true
+          placeholder: Password (repeat)
+          placeholder_expression: false
+          order: 1
+      - model: authentik_stages_prompt.promptstage
+        id: password
+        identifiers: { name: default-recovery-password }
+        attrs:
+          fields:
+            - !KeyOf field-password
+            - !KeyOf field-password-repeat
+          validation_policies:
+            - !Find [authentik_policies_password.passwordpolicy, [name, default-password-change-password-policy]]
+      - model: authentik_stages_user_write.userwritestage
+        id: user-write
+        identifiers: { name: default-recovery-user-write }
+        attrs:
+          user_creation_mode: never_create
+
+      # Stage order. No login stage: users log in normally afterwards, so login MFA applies
+      - model: authentik_flows.flowstagebinding
+        id: binding-identification
+        identifiers: { target: !KeyOf flow, stage: !KeyOf identification, order: 10 }
+        attrs: { evaluate_on_plan: true, re_evaluate_policies: true }
+      - model: authentik_flows.flowstagebinding
+        identifiers: { target: !KeyOf flow, stage: !KeyOf email, order: 20 }
+        attrs: { evaluate_on_plan: true, re_evaluate_policies: true }
+      - model: authentik_flows.flowstagebinding
+        identifiers: { target: !KeyOf flow, stage: !KeyOf mfa, order: 21 }
+        attrs: { evaluate_on_plan: true, re_evaluate_policies: true }
+      - model: authentik_flows.flowstagebinding
+        identifiers: { target: !KeyOf flow, stage: !KeyOf password, order: 30 }
+      - model: authentik_flows.flowstagebinding
+        identifiers: { target: !KeyOf flow, stage: !KeyOf user-write, order: 40 }
+
+      # Admin-generated recovery links skip the identification stage
+      - model: authentik_policies_expression.expressionpolicy
+        id: skip-if-restored
+        identifiers: { name: default-recovery-skip-if-restored }
+        attrs:
+          expression: |
+            return bool(request.context.get('is_restored', True))
+      - model: authentik_policies.policybinding
+        identifiers: { policy: !KeyOf skip-if-restored, target: !KeyOf binding-identification, order: 0 }
+        attrs: { enabled: true, negate: false, timeout: 30 }
+
+      # "Forgot password?" link on the login page
+      - model: authentik_stages_identification.identificationstage
+        identifiers: { name: default-authentication-identification }
+        attrs:
+          # authentik rejects this entry without user_fields; same as the default
+          user_fields: [email, username]
+          recovery_flow: !KeyOf flow
+      # Recovery links created by an admin
+      - model: authentik_brands.brand
+        identifiers: { default: true }
+        attrs:
+          flow_recovery: !KeyOf flow
