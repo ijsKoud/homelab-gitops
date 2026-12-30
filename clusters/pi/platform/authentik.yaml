@@ -46,8 +46,6 @@ spec:
             volumeMounts:
               - name: data
                 mountPath: /data
-          blueprints:
-            configMaps: [authentik-recovery-blueprint]
           postgresql:
             enabled: false # we use CNPG instead of the bundled chart
           server:
